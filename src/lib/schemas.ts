@@ -41,3 +41,17 @@ export const projectSchema = z
 export const projectStatusSchema = z.object({
   status: z.enum(["Planning", "In Progress", "On Hold", "Completed", "Cancelled"]),
 });
+
+export const taskSchema = z.object({
+  title: z.string().trim().min(1, "Enter a task title.").max(160),
+  description: z.string().trim().max(3000).default(""),
+  projectId: z.string().refine((value) => /^[a-f\d]{24}$/i.test(value), "Choose a project."),
+  deadline: z.coerce.date(),
+  priority: z.enum(["Low", "Medium", "High"]),
+  status: z.enum(["To Do", "In Progress", "Completed"]),
+  isMilestone: z.boolean().default(false),
+});
+
+export const taskStatusSchema = z.object({
+  status: z.enum(["To Do", "In Progress", "Completed"]),
+});
