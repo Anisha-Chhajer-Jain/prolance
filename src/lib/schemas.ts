@@ -20,3 +20,24 @@ export const clientSchema = z.object({
   address: z.string().trim().max(500).default(""),
   notes: z.string().trim().max(2000).default(""),
 });
+
+export const projectSchema = z
+  .object({
+    title: z.string().trim().min(1, "Enter a project title.").max(160),
+    description: z.string().trim().max(3000).default(""),
+    clientId: z.string().refine((value) => /^[a-f\d]{24}$/i.test(value), "Choose a client."),
+    budget: z.coerce.number().min(0, "Budget cannot be negative."),
+    agreedAmount: z.coerce.number().min(0, "Agreed amount cannot be negative."),
+    startDate: z.coerce.date(),
+    deadline: z.coerce.date(),
+    priority: z.enum(["Low", "Medium", "High"]),
+    status: z.enum(["Planning", "In Progress", "On Hold", "Completed", "Cancelled"]),
+  })
+  .refine((project) => project.deadline >= project.startDate, {
+    message: "Deadline must be on or after the start date.",
+    path: ["deadline"],
+  });
+
+export const projectStatusSchema = z.object({
+  status: z.enum(["Planning", "In Progress", "On Hold", "Completed", "Cancelled"]),
+});
