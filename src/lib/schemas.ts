@@ -26,8 +26,8 @@ export const projectSchema = z
     title: z.string().trim().min(1, "Enter a project title.").max(160),
     description: z.string().trim().max(3000).default(""),
     clientId: z.string().refine((value) => /^[a-f\d]{24}$/i.test(value), "Choose a client."),
-    budget: z.coerce.number().min(0, "Budget cannot be negative."),
-    agreedAmount: z.coerce.number().min(0, "Agreed amount cannot be negative."),
+    budget: z.coerce.number().finite().min(0, "Budget cannot be negative.").multipleOf(0.01),
+    agreedAmount: z.coerce.number().finite().min(0, "Agreed amount cannot be negative.").multipleOf(0.01),
     startDate: z.coerce.date(),
     deadline: z.coerce.date(),
     priority: z.enum(["Low", "Medium", "High"]),
@@ -84,4 +84,14 @@ export const deliverableSchema = z.object({
 
 export const deliverableStatusSchema = z.object({
   status: z.enum(["Pending", "Submitted", "Approved", "Revision Required"]),
+});
+
+export const paymentSchema = z.object({
+  projectId: z.string().refine((value) => /^[a-f\d]{24}$/i.test(value), "Choose a project."),
+  amount: z.coerce.number().finite().min(0.01, "Payment must be greater than zero.").multipleOf(0.01),
+  paymentDate: z.coerce.date(),
+  paymentMethod: z.enum(["Bank Transfer", "UPI", "Cash", "Other"]),
+  paymentType: z.enum(["Advance", "Milestone Payment", "Final Payment", "Other"]),
+  transactionReference: z.string().trim().max(200).default(""),
+  notes: z.string().trim().max(1000).default(""),
 });

@@ -15,7 +15,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 async function findOwnedProject(id: string, userId: Types.ObjectId) {
   if (!Types.ObjectId.isValid(id)) return null;
-  return Project.findOne({ _id: id, userId });
+  return Project.findOne({ _id: id, userId }).select("+receivedAmount");
 }
 
 export async function GET(_request: Request, { params }: RouteContext) {
@@ -65,8 +65,19 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const input = projectSchema.parse(await request.json());
     const client = await Client.findOne({ _id: input.clientId, userId: user._id });
     if (!client) return NextResponse.json({ error: "Choose a client from your account." }, { status: 400 });
+    const [paymentSummary] = await Payment.aggregate([
+      { $match: { projectId: project._id, userId: user._id } },
+      { $group: { _id: null, received: { $sum: "$amount" } } },
+    ]);
+    const actualReceived = paymentSummary?.received ?? 0;
+    if (input.agreedAmount < actualReceived) {
+      return NextResponse.json(
+        { error: "Agreed amount cannot be lower than payments already recorded." },
+        { status: 409 },
+      );
+    }
 
-    Object.assign(project, { ...input, clientId: client._id });
+    Object.assign(project, { ...input, clientId: client._id, receivedAmount: actualReceived });
     await project.save();
     await Activity.create({
       userId: user._id,

@@ -17,6 +17,7 @@ const projectSchema = new Schema(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     budget: { type: Number, required: true, min: 0 },
     agreedAmount: { type: Number, required: true, min: 0 },
+    receivedAmount: { type: Number, default: 0, min: 0, select: false },
     startDate: { type: Date, required: true },
     deadline: { type: Date, required: true, index: true },
     priority: { type: String, enum: priorities, default: "Medium" },
