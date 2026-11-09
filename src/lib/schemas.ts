@@ -55,3 +55,33 @@ export const taskSchema = z.object({
 export const taskStatusSchema = z.object({
   status: z.enum(["To Do", "In Progress", "Completed"]),
 });
+
+const externalUrlSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine((value) => {
+    if (!value) return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "Enter a valid http or https link.");
+
+export const deliverableSchema = z.object({
+  title: z.string().trim().min(1, "Enter a deliverable title.").max(160),
+  description: z.string().trim().max(3000).default(""),
+  projectId: z.string().refine((value) => /^[a-f\d]{24}$/i.test(value), "Choose a project."),
+  submissionDate: z.preprocess(
+    (value) => (value === "" || value === undefined ? null : value),
+    z.coerce.date().nullable(),
+  ),
+  fileUrl: externalUrlSchema.default(""),
+  status: z.enum(["Pending", "Submitted", "Approved", "Revision Required"]),
+});
+
+export const deliverableStatusSchema = z.object({
+  status: z.enum(["Pending", "Submitted", "Approved", "Revision Required"]),
+});
