@@ -1,13 +1,18 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Sidebar from "@/components/dashboard/Sidebar";
 import CurrentDate from "@/components/dashboard/CurrentDate";
 import { Bell, Search } from "lucide-react";
+import { getSessionUser } from "@/lib/auth";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
   return (
     <div className="min-h-screen bg-[#f7f7fb] lg:flex">
       <Suspense fallback={null}>
@@ -40,8 +45,8 @@ export default function DashboardLayout({
             >
               <Bell size={17} aria-hidden="true" />
             </span>
-            <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
-              Y
+            <span className="flex size-9 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700" title={user.name}>
+              {user.name.slice(0, 1).toUpperCase()}
             </span>
           </div>
         </header>
