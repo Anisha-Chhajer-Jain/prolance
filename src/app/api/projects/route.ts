@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { calculateProgress } from "@/lib/calculations";
 import { projectSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
           ...project,
           taskCount: tasks?.total ?? 0,
           completedTaskCount: tasks?.completed ?? 0,
-          progress: tasks?.total ? Math.round((tasks.completed / tasks.total) * 100) : 0,
+          progress: calculateProgress(tasks?.total ?? 0, tasks?.completed ?? 0),
           received: payments?.received ?? 0,
         };
       }),

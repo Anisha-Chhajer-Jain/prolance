@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
 import { projectSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -43,11 +44,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
       deliverables,
       payments,
       activity,
-      progress: tasks.length
-        ? Math.round((tasks.filter((task) => task.status === "Completed").length / tasks.length) * 100)
-        : 0,
+      progress: calculateProgress(tasks.length, tasks.filter((task) => task.status === "Completed").length),
       received,
-      outstanding: Math.max(0, project.agreedAmount - received),
+      outstanding: calculateOutstanding(project.agreedAmount, received),
     });
   } catch (error) {
     return errorResponse(error);

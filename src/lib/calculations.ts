@@ -1,0 +1,8 @@
+export function calculateProgress(totalTasks: number, completedTasks: number) {
+  if (totalTasks <= 0) return 0;
+  return Math.round((completedTasks / totalTasks) * 100);
+}
+
+export function calculateOutstanding(agreedAmount: number, receivedAmount: number) {
+  return Math.max(0, agreedAmount - receivedAmount);
+}

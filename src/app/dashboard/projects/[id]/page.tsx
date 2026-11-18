@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Types } from "mongoose";
 import { ArrowLeft, CalendarDays, CheckSquare, CreditCard, Files } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
+import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
 import { connectToDatabase } from "@/lib/mongodb";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -32,7 +33,7 @@ export default async function ProjectWorkspacePage({
     Activity.find({ projectId: project._id, userId: user._id }).sort({ createdAt: -1 }).limit(20).lean(),
   ]);
   const completedTasks = tasks.filter((task) => task.status === "Completed").length;
-  const progress = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0;
+  const progress = calculateProgress(tasks.length, completedTasks);
   const received = payments.reduce((sum, payment) => sum + payment.amount, 0);
   const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
@@ -75,7 +76,7 @@ export default async function ProjectWorkspacePage({
 
       <section id="payments" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">Payments</h2><Link href="/dashboard/payments" className="text-sm font-semibold text-violet-700">Manage payments</Link></div>
-        <p className="mt-3 text-sm text-slate-600">Received: {currency.format(received)} · Outstanding: {currency.format(Math.max(0, project.agreedAmount - received))}</p>
+        <p className="mt-3 text-sm text-slate-600">Received: {currency.format(received)} · Outstanding: {currency.format(calculateOutstanding(project.agreedAmount, received))}</p>
         {payments.map((payment) => <div key={String(payment._id)} className="flex justify-between gap-2 border-t border-slate-100 py-3 text-sm"><span>{payment.paymentType} · {payment.paymentMethod}</span><span>{currency.format(payment.amount)}</span></div>)}
       </section>
 
