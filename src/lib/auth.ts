@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { Types } from "mongoose";
 import { z } from "zod";
+import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 
 const cookieName = "prolance_session";
@@ -44,16 +45,18 @@ export async function getSessionUser() {
   if (!token) return null;
 
   let userId: string;
+  const secret = getJwtSecret();
   try {
-    const payload = jwt.verify(token, getJwtSecret());
+    const payload = jwt.verify(token, secret);
     const session = sessionUserSchema.safeParse(payload);
     if (!session.success) return null;
     userId = session.data.userId;
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) return null;
+    throw error;
   }
 
-  await import("@/lib/mongodb").then(({ connectToDatabase }) => connectToDatabase());
+  await connectToDatabase();
   return User.findById(userId).select("name email").lean();
 }
 

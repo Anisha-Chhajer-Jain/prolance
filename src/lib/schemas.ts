@@ -11,6 +11,13 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password.").max(100),
 });
 
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name.").max(80),
+  email: z.string().trim().email("Enter a valid email address.").max(254),
+  currentPassword: z.string().max(100).optional().default(""),
+  newPassword: z.string().min(8, "Use at least 8 characters.").max(100).optional().default(""),
+});
+
 export const clientSchema = z.object({
   name: z.string().trim().min(1, "Enter the client's name.").max(120),
   email: z.string().trim().email("Enter a valid email address.").max(254),
