@@ -11,8 +11,11 @@ export default function GlobalSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [resultsQuery, setResultsQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [errorQuery, setErrorQuery] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -22,16 +25,22 @@ export default function GlobalSearch() {
 
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
+      setLoading(true);
       try {
         const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Search is unavailable.");
         setResults(data.results);
+        setResultsQuery(trimmed);
         setError("");
+        setErrorQuery("");
       } catch (searchError) {
         if (searchError instanceof Error && searchError.name !== "AbortError") {
           setError(searchError.message);
+          setErrorQuery(trimmed);
         }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 250);
     return () => {
@@ -42,7 +51,7 @@ export default function GlobalSearch() {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") setOpen(false);
-    if (event.key === "Enter" && results[0]) {
+    if (event.key === "Enter" && resultsQuery === query.trim() && results[0]) {
       router.push(results[0].href);
       setOpen(false);
     }
@@ -63,7 +72,9 @@ export default function GlobalSearch() {
       />
       {open && query.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-          {error ? <p role="alert" className="p-4 text-sm text-red-600">{error}</p> : results.length ? (
+          {errorQuery === query.trim() ? <p role="alert" className="p-4 text-sm text-red-600">{error}</p> : loading || resultsQuery !== query.trim() ? (
+            <p role="status" className="p-4 text-sm text-slate-500">Searching...</p>
+          ) : results.length ? (
             <div className="max-h-80 overflow-y-auto p-1">
               {results.map((result) => (
                 <Link key={`${result.type}-${result.id}`} href={result.href} onClick={() => setOpen(false)} className="flex items-start justify-between gap-3 rounded-lg px-3 py-2.5 hover:bg-violet-50">
@@ -72,7 +83,7 @@ export default function GlobalSearch() {
                 </Link>
               ))}
             </div>
-          ) : <p className="p-4 text-sm text-slate-500">No matching records.</p>}
+          ) : <p role="status" className="p-4 text-sm text-slate-500">No matching records.</p>}
         </div>
       )}
     </div>
