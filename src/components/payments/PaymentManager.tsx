@@ -150,7 +150,7 @@ export default function PaymentManager() {
               <td className="p-4"><span className="block text-slate-700">{payment.paymentType}</span><span className="text-xs text-slate-400">{payment.paymentMethod}</span></td>
               <td className="p-4 text-slate-500">{payment.transactionReference || "—"}</td>
               <td className="p-4 text-right font-semibold text-slate-800">{formatCurrency(payment.amount)}</td>
-              <td className="p-4"><button onClick={() => deletePayment(payment)} aria-label="Remove payment record" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button></td>
+              <td className="p-4"><button onClick={() => deletePayment(payment)} aria-label={`Remove ${formatCurrency(payment.amount)} payment for ${payment.projectId?.title ?? "project"}`} className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button></td>
             </tr>
           ))}</tbody>
         </table>

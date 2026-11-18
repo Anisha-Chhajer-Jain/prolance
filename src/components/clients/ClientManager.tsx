@@ -105,7 +105,7 @@ export default function ClientManager() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="relative flex-1">
           <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, or company" className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-violet-400" />
+          <input aria-label="Search clients by name, email, or company" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, or company" className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-violet-400" />
         </label>
         <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort clients" className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700">
           <option value="newest">Recently added</option>
