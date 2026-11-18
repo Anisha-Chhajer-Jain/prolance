@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
-import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
+import { calculateOutstanding, calculateProgress, sumMoney } from "@/lib/calculations";
 import { withOptionalTransaction } from "@/lib/transactions";
 import { projectSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
@@ -36,7 +36,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       Payment.find({ projectId: project._id, userId: user._id }).sort({ paymentDate: -1 }).lean(),
       Activity.find({ projectId: project._id, userId: user._id }).sort({ createdAt: -1 }).limit(20).lean(),
     ]);
-    const received = payments.reduce((sum, payment) => sum + payment.amount, 0);
+    const received = sumMoney(payments.map((payment) => payment.amount));
 
     return NextResponse.json({
       project,

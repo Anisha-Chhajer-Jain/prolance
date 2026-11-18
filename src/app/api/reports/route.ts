@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
-import { calculateOutstanding } from "@/lib/calculations";
+import { calculateOutstanding, sumMoney } from "@/lib/calculations";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
@@ -94,8 +94,8 @@ export async function GET(request: Request) {
       payments,
       totals: {
         projectCount: reportProjects.length,
-        received: payments.reduce((sum, payment) => sum + payment.amount, 0),
-        outstanding: reportProjects.reduce((sum, project) => sum + project.outstanding, 0),
+        received: sumMoney(payments.map((payment) => payment.amount)),
+        outstanding: sumMoney(reportProjects.map((project) => project.outstanding)),
         tasksCompleted: taskTotals.find((item) => item._id === "Completed")?.count ?? 0,
       },
     });

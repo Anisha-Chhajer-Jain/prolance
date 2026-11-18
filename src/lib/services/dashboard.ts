@@ -1,7 +1,7 @@
 import { endOfDay, endOfMonth, format, startOfDay, startOfMonth, subMonths } from "date-fns";
 import { Types } from "mongoose";
 import Activity from "@/models/Activity";
-import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
+import { calculateOutstanding, calculateProgress, sumMoney } from "@/lib/calculations";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
@@ -138,7 +138,7 @@ export async function getDashboardData(userId: Types.ObjectId) {
       activeProjects: activeProjects.length,
       completedProjects: projectStatus.find((item) => item._id === "Completed")?.count ?? 0,
       earnings: paymentSummary[0]?.received ?? 0,
-      outstanding: projectRows.reduce((total, project) => total + project.outstanding, 0),
+      outstanding: sumMoney(projectRows.map((project) => project.outstanding)),
     },
     projectStatus: projectStatus.map((item) => ({ status: item._id, count: item.count })),
     taskTotals: {

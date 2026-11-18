@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { sumMoney } from "@/lib/calculations";
 import { withOptionalTransaction } from "@/lib/transactions";
 import { clientSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
@@ -42,7 +43,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
       stats: {
         totalProjects: projects.length,
         completedProjects: projects.filter((project) => project.status === "Completed").length,
-        totalPaid: payments.reduce((total, payment) => total + payment.amount, 0),
+        totalPaid: sumMoney(payments.map((payment) => payment.amount)),
       },
     });
   } catch (error) {

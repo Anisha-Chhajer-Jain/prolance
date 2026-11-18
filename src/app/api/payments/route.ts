@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { sumMoney } from "@/lib/calculations";
 import { paymentSchema } from "@/lib/schemas";
 import { withOptionalTransaction } from "@/lib/transactions";
 import Activity from "@/models/Activity";
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
       .populate("clientId", "name companyName")
       .sort({ paymentDate: -1 })
       .lean();
-    const total = payments.reduce((sum, payment) => sum + payment.amount, 0);
+    const total = sumMoney(payments.map((payment) => payment.amount));
     return NextResponse.json({ payments, total });
   } catch (error) {
     return errorResponse(error);

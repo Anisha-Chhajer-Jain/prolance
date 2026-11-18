@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Types } from "mongoose";
 import { ArrowLeft, CalendarDays, CheckSquare, CreditCard, Files } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
-import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
+import { calculateOutstanding, calculateProgress, sumMoney } from "@/lib/calculations";
 import { formatDateOnly } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -36,7 +36,7 @@ export default async function ProjectWorkspacePage({
   ]);
   const completedTasks = tasks.filter((task) => task.status === "Completed").length;
   const progress = calculateProgress(tasks.length, completedTasks);
-  const received = payments.reduce((sum, payment) => sum + payment.amount, 0);
+  const received = sumMoney(payments.map((payment) => payment.amount));
 
   return (
     <div className="space-y-6">

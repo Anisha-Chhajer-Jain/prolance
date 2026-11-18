@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { formatDateOnly } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
+import { sumMoney } from "@/lib/calculations";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
@@ -27,7 +28,7 @@ export default async function ClientProfilePage({
     Project.find({ clientId: client._id, userId: user._id }).sort({ deadline: 1 }).lean(),
     Payment.find({ clientId: client._id, userId: user._id }).populate("projectId", "title").sort({ paymentDate: -1 }).lean(),
   ]);
-  const paidTotal = payments.reduce((sum, payment) => sum + payment.amount, 0);
+  const paidTotal = sumMoney(payments.map((payment) => payment.amount));
 
   return (
     <div className="space-y-6">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CreditCard, IndianRupee, Plus, Trash2 } from "lucide-react";
 import { formatDateOnly, getLocalDateInputValue } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
+import { sumMoney } from "@/lib/calculations";
 import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string; clientId: { _id: string; name: string }; agreedAmount: number; received: number };
@@ -127,7 +128,7 @@ export default function PaymentManager() {
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-emerald-700"><IndianRupee size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Payments in this view</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{formatCurrency(total)}</p></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-violet-700"><CreditCard size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding across projects</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{formatCurrency(projects.reduce((sum, project) => sum + Math.max(0, project.agreedAmount - project.received), 0))}</p></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-violet-700"><CreditCard size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding across projects</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{formatCurrency(sumMoney(projects.map((project) => Math.max(0, project.agreedAmount - project.received))))}</p></div>
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

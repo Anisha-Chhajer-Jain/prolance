@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateOutstanding, calculateProgress } from "../src/lib/calculations";
+import { calculateOutstanding, calculateProgress, sumMoney } from "../src/lib/calculations";
 import { formatDateOnly, getLocalDateInputValue } from "../src/lib/dates";
 import { formatCurrency } from "../src/lib/formatters";
 import { deliverableSchema, paymentSchema, profileSchema, projectSchema, registerSchema } from "../src/lib/schemas";
@@ -14,6 +14,11 @@ test("task progress is calculated from completed tasks", () => {
 test("outstanding balance never becomes negative", () => {
   assert.equal(calculateOutstanding(1000, 250), 750);
   assert.equal(calculateOutstanding(1000, 1200), 0);
+  assert.equal(calculateOutstanding(1, 0.9), 0.1);
+});
+
+test("money sums use integer cents to avoid floating-point drift", () => {
+  assert.equal(sumMoney([0.1, 0.2, 0.3]), 0.6);
 });
 
 test("currency formatting preserves paise in financial summaries", () => {
