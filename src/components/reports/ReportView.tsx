@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Download, FileBarChart2 } from "lucide-react";
+import { buildCsv } from "@/lib/csv";
 
 type ClientOption = { _id: string; name: string };
 type ProjectOption = { _id: string; title: string; clientId: string; status: string };
@@ -68,10 +69,6 @@ export default function ReportView() {
   }, [loadReport]);
 
   function downloadCsv() {
-    const protectCell = (value: string | number) => {
-      const text = String(value).replaceAll('"', '""');
-      return `"${/^[=+\-@]/.test(text) ? `'${text}` : text}"`;
-    };
     const rows = [
       ["Record", "Name", "Client", "Status or Type", "Date", "Agreed amount", "Received", "Outstanding"],
       ...data.projects.map((project) => [
@@ -95,7 +92,7 @@ export default function ReportView() {
         "",
       ]),
     ];
-    const csv = rows.map((row) => row.map(protectCell).join(",")).join("\r\n");
+    const csv = buildCsv(rows);
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
