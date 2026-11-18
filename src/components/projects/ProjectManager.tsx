@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BriefcaseBusiness, CalendarDays, LayoutGrid, List, Plus, Search, Trash2 } from "lucide-react";
 import { getLocalDateInputValue } from "@/lib/dates";
+import FormDialog from "@/components/ui/FormDialog";
 
 type ClientOption = { _id: string; name: string };
 type Project = {
@@ -210,9 +211,9 @@ export default function ProjectManager() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
+        <FormDialog labelledBy="project-form-title" onClose={() => setForm(null)}>
           <form onSubmit={saveProject} className="my-auto w-full max-w-2xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-            <div><h2 className="text-xl font-bold text-slate-900">{editingId ? "Edit project" : "Create project"}</h2><p className="mt-1 text-sm text-slate-500">Project progress is calculated from its completed tasks.</p></div>
+            <div><h2 id="project-form-title" className="text-xl font-bold text-slate-900">{editingId ? "Edit project" : "Create project"}</h2><p className="mt-1 text-sm text-slate-500">Project progress is calculated from its completed tasks.</p></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Project title" value={form.title} onChange={(value) => setForm({ ...form, title: value })} required />
               <label className="block text-sm font-medium text-slate-700">Client<select required value={form.clientId} onChange={(event) => setForm({ ...form, clientId: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="">Choose client</option>{clients.map((client) => <option key={client._id} value={client._id}>{client.name}</option>)}</select></label>
@@ -227,7 +228,7 @@ export default function ProjectManager() {
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex justify-end gap-2"><button type="button" onClick={() => setForm(null)} className="rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" disabled={busy} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">{busy ? "Saving..." : "Save project"}</button></div>
           </form>
-        </div>
+        </FormDialog>
       )}
     </div>
   );
