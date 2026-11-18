@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CalendarClock, CheckCircle2, CircleAlert, LayoutList, Plus, Trash2 } from "lucide-react";
 import { getLocalDateInputValue } from "@/lib/dates";
+import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string };
 type TaskItem = {
@@ -191,9 +192,9 @@ export default function TaskManager() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
+        <FormDialog labelledBy="task-form-title" onClose={() => setForm(null)}>
           <form onSubmit={saveTask} className="my-auto w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-            <div><h2 className="text-xl font-bold text-slate-900">{editingId ? "Edit task" : "Add a task or milestone"}</h2><p className="mt-1 text-sm text-slate-500">Completed tasks update project progress automatically.</p></div>
+            <div><h2 id="task-form-title" className="text-xl font-bold text-slate-900">{editingId ? "Edit task" : "Add a task or milestone"}</h2><p className="mt-1 text-sm text-slate-500">Completed tasks update project progress automatically.</p></div>
             <label className="block text-sm font-medium text-slate-700">Title<input required maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3" /></label>
             <label className="block text-sm font-medium text-slate-700">Project<select required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="">Choose project</option>{projects.map((project) => <option key={project._id} value={project._id}>{project.title}</option>)}</select></label>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -206,7 +207,7 @@ export default function TaskManager() {
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex justify-end gap-2"><button type="button" onClick={() => setForm(null)} className="rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" disabled={busy} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">{busy ? "Saving..." : "Save task"}</button></div>
           </form>
-        </div>
+        </FormDialog>
       )}
     </div>
   );
