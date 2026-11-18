@@ -15,7 +15,13 @@ export const profileSchema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(80),
   email: z.string().trim().email("Enter a valid email address.").max(254),
   currentPassword: z.string().max(100).optional().default(""),
-  newPassword: z.string().min(8, "Use at least 8 characters.").max(100).optional().default(""),
+  newPassword: z.union([
+    z.string().min(8, "Use at least 8 characters.").max(100),
+    z.literal(""),
+  ]).optional().default(""),
+}).refine((profile) => !profile.newPassword || Boolean(profile.currentPassword), {
+  message: "Enter your current password to change your password.",
+  path: ["currentPassword"],
 });
 
 export const clientSchema = z.object({

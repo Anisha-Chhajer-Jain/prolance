@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateOutstanding, calculateProgress } from "../src/lib/calculations";
-import { deliverableSchema, paymentSchema, projectSchema, registerSchema } from "../src/lib/schemas";
+import { deliverableSchema, paymentSchema, profileSchema, projectSchema, registerSchema } from "../src/lib/schemas";
 
 test("task progress is calculated from completed tasks", () => {
   assert.equal(calculateProgress(10, 5), 50);
@@ -17,6 +17,17 @@ test("outstanding balance never becomes negative", () => {
 test("registration requires a valid email and strong-enough password", () => {
   assert.equal(registerSchema.safeParse({ name: "Alex Doe", email: "alex@example.com", password: "password123" }).success, true);
   assert.equal(registerSchema.safeParse({ name: "A", email: "nope", password: "short" }).success, false);
+});
+
+test("profile settings accept an unchanged password and require the current password for a change", () => {
+  const profile = { name: "Alex Doe", email: "alex@example.com", currentPassword: "", newPassword: "" };
+  assert.equal(profileSchema.safeParse(profile).success, true);
+  assert.equal(profileSchema.safeParse({ ...profile, newPassword: "newpassword123" }).success, false);
+  assert.equal(profileSchema.safeParse({
+    ...profile,
+    currentPassword: "oldpassword",
+    newPassword: "newpassword123",
+  }).success, true);
 });
 
 test("projects cannot have negative money or a deadline before the start date", () => {
