@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CreditCard, IndianRupee, Plus, Trash2 } from "lucide-react";
-import { getLocalDateInputValue } from "@/lib/dates";
+import { formatDateOnly, getLocalDateInputValue } from "@/lib/dates";
 import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string; clientId: { _id: string; name: string }; agreedAmount: number; received: number };
@@ -143,7 +143,7 @@ export default function PaymentManager() {
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-400"><tr><th className="p-4">Date</th><th className="p-4">Client</th><th className="p-4">Project</th><th className="p-4">Type / Method</th><th className="p-4">Reference</th><th className="p-4 text-right">Amount</th><th className="p-4">Action</th></tr></thead>
           <tbody>{payments.map((payment) => (
             <tr key={payment._id} className="border-b border-slate-100 last:border-0">
-              <td className="p-4 text-slate-600">{new Date(payment.paymentDate).toLocaleDateString()}</td>
+              <td className="p-4 text-slate-600">{formatDateOnly(payment.paymentDate)}</td>
               <td className="p-4 font-medium text-slate-800">{payment.clientId?.name ?? "Client"}</td>
               <td className="p-4 text-slate-600">{payment.projectId?.title ?? "Project"}</td>
               <td className="p-4"><span className="block text-slate-700">{payment.paymentType}</span><span className="text-xs text-slate-400">{payment.paymentMethod}</span></td>

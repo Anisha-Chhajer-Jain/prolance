@@ -4,6 +4,7 @@ import { Types } from "mongoose";
 import { ArrowLeft, CalendarDays, CheckSquare, CreditCard, Files } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
+import { formatDateOnly } from "@/lib/dates";
 import { connectToDatabase } from "@/lib/mongodb";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -47,7 +48,7 @@ export default async function ProjectWorkspacePage({
         </div>
         <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           <Metric label="Agreed amount" value={currency.format(project.agreedAmount)} />
-          <Metric label="Deadline" value={new Date(project.deadline).toLocaleDateString()} />
+          <Metric label="Deadline" value={formatDateOnly(project.deadline)} />
           <Metric label="Priority" value={project.priority} />
           <Metric label="Task progress" value={`${progress}% (${completedTasks}/${tasks.length})`} />
         </div>
@@ -66,7 +67,7 @@ export default async function ProjectWorkspacePage({
 
       <section id="tasks" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">Tasks & Milestones</h2><Link href="/dashboard/tasks" className="text-sm font-semibold text-violet-700">Manage tasks</Link></div>
-        {tasks.length ? <div className="mt-4 divide-y divide-slate-100">{tasks.map((task) => <div key={String(task._id)} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{task.isMilestone ? "◆ " : ""}{task.title}</span><span className="text-slate-500">{task.status} · Due {new Date(task.deadline).toLocaleDateString()}</span></div>)}</div> : <p className="mt-3 text-sm text-slate-500">No tasks yet. Add tasks to track this project’s progress.</p>}
+        {tasks.length ? <div className="mt-4 divide-y divide-slate-100">{tasks.map((task) => <div key={String(task._id)} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{task.isMilestone ? "◆ " : ""}{task.title}</span><span className="text-slate-500">{task.status} · Due {formatDateOnly(task.deadline)}</span></div>)}</div> : <p className="mt-3 text-sm text-slate-500">No tasks yet. Add tasks to track this project’s progress.</p>}
       </section>
 
       <section id="deliverables" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CalendarClock, CheckCircle2, CircleAlert, LayoutList, Plus, Trash2 } from "lucide-react";
-import { getLocalDateInputValue } from "@/lib/dates";
+import { formatDateOnly, getLocalDateInputValue } from "@/lib/dates";
 import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string };
@@ -186,7 +186,7 @@ export default function TaskManager() {
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[700px] text-left text-sm">
             <thead className="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th className="p-4">Task</th><th className="p-4">Project</th><th className="p-4">Deadline</th><th className="p-4">Priority</th><th className="p-4">Status</th><th className="p-4">Actions</th></tr></thead>
-            <tbody>{filteredTasks.map((task) => <tr key={task._id} className="border-b border-slate-100 last:border-0"><td className="p-4 font-medium text-slate-800">{task.isMilestone ? "◆ " : ""}{task.title}</td><td className="p-4 text-slate-500">{task.projectId.title}</td><td className="p-4 text-slate-500">{new Date(task.deadline).toLocaleDateString()}</td><td className="p-4">{task.priority}</td><td className="p-4"><select value={task.status} onChange={(event) => changeStatus(task._id, event.target.value)} aria-label={`Status for ${task.title}`} className="rounded-lg border border-slate-200 bg-white px-2 py-1">{taskStatuses.map((status) => <option key={status}>{status}</option>)}</select></td><td className="p-4"><button onClick={() => openForm(task)} className="text-violet-700">Edit</button><button onClick={() => deleteTask(task)} className="ml-3 text-red-600">Delete</button></td></tr>)}</tbody>
+            <tbody>{filteredTasks.map((task) => <tr key={task._id} className="border-b border-slate-100 last:border-0"><td className="p-4 font-medium text-slate-800">{task.isMilestone ? "◆ " : ""}{task.title}</td><td className="p-4 text-slate-500">{task.projectId.title}</td><td className="p-4 text-slate-500">{formatDateOnly(task.deadline)}</td><td className="p-4">{task.priority}</td><td className="p-4"><select value={task.status} onChange={(event) => changeStatus(task._id, event.target.value)} aria-label={`Status for ${task.title}`} className="rounded-lg border border-slate-200 bg-white px-2 py-1">{taskStatuses.map((status) => <option key={status}>{status}</option>)}</select></td><td className="p-4"><button onClick={() => openForm(task)} className="text-violet-700">Edit</button><button onClick={() => deleteTask(task)} className="ml-3 text-red-600">Delete</button></td></tr>)}</tbody>
           </table>
         </div>
       )}

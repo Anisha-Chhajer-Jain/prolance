@@ -4,3 +4,7 @@ export function getLocalDateInputValue(date = new Date()) {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+export function formatDateOnly(value: string | Date, locale = "en-IN") {
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(new Date(value));
+}

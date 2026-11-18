@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Activity, AlertTriangle, ArrowRight, BriefcaseBusiness, CheckSquare, Clock3, CreditCard, Users } from "lucide-react";
 import DashboardCharts from "@/components/dashboard/DashboardCharts";
 import { getSessionUser } from "@/lib/auth";
+import { formatDateOnly } from "@/lib/dates";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getDashboardData } from "@/lib/services/dashboard";
 
@@ -49,7 +50,7 @@ export default async function DashboardPage() {
       <section className="grid gap-4 xl:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">Active projects</h2><Link href="/dashboard/projects" className="text-sm font-semibold text-violet-700">All projects</Link></div>
-          {data.activeProjects.length ? <div className="mt-4 space-y-4">{data.activeProjects.map((project) => <div key={String(project._id)}><div className="flex flex-wrap justify-between gap-2 text-sm"><Link href={`/dashboard/projects/${project._id}`} className="font-medium text-slate-800 hover:text-violet-700">{project.title}</Link><span className="text-slate-500">{project.status} · Due {new Date(project.deadline).toLocaleDateString()}</span></div><div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-violet-500" style={{ width: `${project.progress}%` }} /></div><p className="mt-1 text-right text-xs text-slate-400">{project.progress}% task progress</p></div>)}</div> : <EmptyState text="No active projects yet." href="/dashboard/projects" action="Create a project" />}
+          {data.activeProjects.length ? <div className="mt-4 space-y-4">{data.activeProjects.map((project) => <div key={String(project._id)}><div className="flex flex-wrap justify-between gap-2 text-sm"><Link href={`/dashboard/projects/${project._id}`} className="font-medium text-slate-800 hover:text-violet-700">{project.title}</Link><span className="text-slate-500">{project.status} · Due {formatDateOnly(project.deadline)}</span></div><div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-violet-500" style={{ width: `${project.progress}%` }} /></div><p className="mt-1 text-right text-xs text-slate-400">{project.progress}% task progress</p></div>)}</div> : <EmptyState text="No active projects yet." href="/dashboard/projects" action="Create a project" />}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -61,7 +62,7 @@ export default async function DashboardPage() {
       <section className="grid gap-4 xl:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold text-slate-900">Deadlines in the next 14 days</h2>
-          {data.approachingDeadlines.length ? <div className="mt-3 divide-y divide-slate-100">{data.approachingDeadlines.map((project) => <Link key={String(project._id)} href={`/dashboard/projects/${project._id}`} className="flex justify-between gap-3 py-3 text-sm"><span className="font-medium text-slate-700">{project.title}</span><span className="text-amber-700">{new Date(project.deadline).toLocaleDateString()}</span></Link>)}</div> : <p className="mt-3 text-sm text-slate-500">No project deadlines coming up.</p>}
+          {data.approachingDeadlines.length ? <div className="mt-3 divide-y divide-slate-100">{data.approachingDeadlines.map((project) => <Link key={String(project._id)} href={`/dashboard/projects/${project._id}`} className="flex justify-between gap-3 py-3 text-sm"><span className="font-medium text-slate-700">{project.title}</span><span className="text-amber-700">{formatDateOnly(project.deadline)}</span></Link>)}</div> : <p className="mt-3 text-sm text-slate-500">No project deadlines coming up.</p>}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -79,7 +80,7 @@ function TaskSummary({ title, value, href, icon, warning = false }: { title: str
 
 function TaskList({ tasks }: { tasks: { _id: unknown; title: string; deadline: Date; projectId: { title?: string } | null; status: string }[] }) {
   if (!tasks.length) return <p className="mt-3 text-sm text-slate-500">No open tasks due soon.</p>;
-  return <div className="mt-3 divide-y divide-slate-100">{tasks.map((task) => <div key={String(task._id)} className="flex justify-between gap-3 py-3 text-sm"><span className="min-w-0"><span className="block truncate font-medium text-slate-700">{task.title}</span><span className="text-xs text-slate-400">{task.projectId?.title ?? "Project"}</span></span><span className="shrink-0 text-xs text-slate-500">{new Date(task.deadline).toLocaleDateString()}</span></div>)}</div>;
+  return <div className="mt-3 divide-y divide-slate-100">{tasks.map((task) => <div key={String(task._id)} className="flex justify-between gap-3 py-3 text-sm"><span className="min-w-0"><span className="block truncate font-medium text-slate-700">{task.title}</span><span className="text-xs text-slate-400">{task.projectId?.title ?? "Project"}</span></span><span className="shrink-0 text-xs text-slate-500">{formatDateOnly(task.deadline)}</span></div>)}</div>;
 }
 
 function EmptyState({ text, href, action }: { text: string; href: string; action: string }) {

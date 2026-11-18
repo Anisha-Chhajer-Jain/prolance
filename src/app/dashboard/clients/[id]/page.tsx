@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
+import { formatDateOnly } from "@/lib/dates";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
@@ -50,7 +51,7 @@ export default async function ClientProfilePage({
         <h2 className="font-semibold text-slate-900">Projects</h2>
         {projects.length ? (
           <div className="mt-4 divide-y divide-slate-100">
-            {projects.map((project) => <Link key={String(project._id)} href={`/dashboard/projects/${project._id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm hover:text-violet-700"><span className="font-medium">{project.title}</span><span className="text-slate-500">{project.status} · Due {new Date(project.deadline).toLocaleDateString()}</span></Link>)}
+            {projects.map((project) => <Link key={String(project._id)} href={`/dashboard/projects/${project._id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm hover:text-violet-700"><span className="font-medium">{project.title}</span><span className="text-slate-500">{project.status} · Due {formatDateOnly(project.deadline)}</span></Link>)}
           </div>
         ) : <p className="mt-3 text-sm text-slate-500">No projects for this client yet.</p>}
       </section>
@@ -62,7 +63,7 @@ export default async function ClientProfilePage({
             {payments.map((payment) => (
               <div key={String(payment._id)} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <span>{(payment.projectId as { title?: string } | null)?.title ?? "Project"}</span>
-                <span className="text-slate-500">{new Date(payment.paymentDate).toLocaleDateString()} · {currency.format(payment.amount)}</span>
+                <span className="text-slate-500">{formatDateOnly(payment.paymentDate)} · {currency.format(payment.amount)}</span>
               </div>
             ))}
           </div>
