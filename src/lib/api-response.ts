@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 export function errorResponse(error: unknown) {
+  if (error instanceof SyntaxError) {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+
   if (error instanceof ZodError) {
     return NextResponse.json(
       { error: "Please check the form fields.", details: error.flatten().fieldErrors },
