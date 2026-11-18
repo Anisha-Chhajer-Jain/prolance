@@ -97,8 +97,10 @@ export default function ReportView() {
     const link = document.createElement("a");
     link.href = url;
     link.download = "prolance-report.csv";
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
