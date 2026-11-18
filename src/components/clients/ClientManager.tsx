@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Building2, Mail, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import FormDialog from "@/components/ui/FormDialog";
 
 type Client = {
   _id: string;
@@ -144,10 +145,10 @@ export default function ClientManager() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
+        <FormDialog labelledBy="client-form-title" onClose={() => setForm(null)}>
           <form onSubmit={saveClient} className="my-auto w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">{editingId ? "Edit client" : "Add client"}</h2>
+              <h2 id="client-form-title" className="text-xl font-bold text-slate-900">{editingId ? "Edit client" : "Add client"}</h2>
               <p className="mt-1 text-sm text-slate-500">Contact information is kept private to your account.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -165,7 +166,7 @@ export default function ClientManager() {
               <button type="submit" disabled={busy} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">{busy ? "Saving..." : "Save client"}</button>
             </div>
           </form>
-        </div>
+        </FormDialog>
       )}
     </div>
   );
