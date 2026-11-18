@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { taskSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Project from "@/models/Project";
@@ -47,22 +48,31 @@ export async function POST(request: Request) {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     const input = taskSchema.parse(await request.json());
-    const project = await Project.findOne({ _id: input.projectId, userId: user._id });
-    if (!project) return NextResponse.json({ error: "Choose a project from your account." }, { status: 400 });
-
-    const task = await Task.create({
-      ...input,
-      projectId: project._id,
-      userId: user._id,
-      completedAt: input.status === "Completed" ? new Date() : null,
+    const task = await withOptionalTransaction(async (session) => {
+      const project = await Project.findOne({ _id: input.projectId, userId: user._id }).session(session ?? null);
+      if (!project) return null;
+      const [createdTask] = await Task.create(
+        [{
+          ...input,
+          projectId: project._id,
+          userId: user._id,
+          completedAt: input.status === "Completed" ? new Date() : null,
+        }],
+        { session },
+      );
+      await Activity.create(
+        [{
+          userId: user._id,
+          projectId: project._id,
+          clientId: project.clientId,
+          action: input.isMilestone ? "Milestone created" : "Task created",
+          description: `Added ${createdTask.title} to ${project.title}.`,
+        }],
+        { session },
+      );
+      return createdTask;
     });
-    await Activity.create({
-      userId: user._id,
-      projectId: project._id,
-      clientId: project.clientId,
-      action: input.isMilestone ? "Milestone created" : "Task created",
-      description: `Added ${task.title} to ${project.title}.`,
-    });
+    if (!task) return NextResponse.json({ error: "Choose a project from your account." }, { status: 400 });
     return NextResponse.json({ task }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

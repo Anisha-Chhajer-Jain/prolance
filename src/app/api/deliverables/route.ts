@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { deliverableSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Deliverable from "@/models/Deliverable";
@@ -36,22 +37,31 @@ export async function POST(request: Request) {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     const input = deliverableSchema.parse(await request.json());
-    const project = await Project.findOne({ _id: input.projectId, userId: user._id });
-    if (!project) return NextResponse.json({ error: "Choose a project from your account." }, { status: 400 });
-
-    const deliverable = await Deliverable.create({
-      ...input,
-      projectId: project._id,
-      userId: user._id,
-      history: [{ status: input.status, changedAt: new Date() }],
+    const deliverable = await withOptionalTransaction(async (session) => {
+      const project = await Project.findOne({ _id: input.projectId, userId: user._id }).session(session ?? null);
+      if (!project) return null;
+      const [createdDeliverable] = await Deliverable.create(
+        [{
+          ...input,
+          projectId: project._id,
+          userId: user._id,
+          history: [{ status: input.status, changedAt: new Date() }],
+        }],
+        { session },
+      );
+      await Activity.create(
+        [{
+          userId: user._id,
+          projectId: project._id,
+          clientId: project.clientId,
+          action: "Deliverable created",
+          description: `Added the deliverable ${createdDeliverable.title}.`,
+        }],
+        { session },
+      );
+      return createdDeliverable;
     });
-    await Activity.create({
-      userId: user._id,
-      projectId: project._id,
-      clientId: project.clientId,
-      action: "Deliverable created",
-      description: `Added the deliverable ${deliverable.title}.`,
-    });
+    if (!deliverable) return NextResponse.json({ error: "Choose a project from your account." }, { status: 400 });
     return NextResponse.json({ deliverable }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

@@ -1,9 +1,10 @@
-import { Types } from "mongoose";
+import { Types, type ClientSession } from "mongoose";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { projectSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -14,9 +15,9 @@ import Task from "@/models/Task";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-async function findOwnedProject(id: string, userId: Types.ObjectId) {
+async function findOwnedProject(id: string, userId: Types.ObjectId, session?: ClientSession) {
   if (!Types.ObjectId.isValid(id)) return null;
-  return Project.findOne({ _id: id, userId }).select("+receivedAmount");
+  return Project.findOne({ _id: id, userId }).select("+receivedAmount").session(session ?? null);
 }
 
 export async function GET(_request: Request, { params }: RouteContext) {
@@ -59,33 +60,38 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     const { id } = await params;
-    const project = await findOwnedProject(id, user._id);
-    if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
     const input = projectSchema.parse(await request.json());
-    const client = await Client.findOne({ _id: input.clientId, userId: user._id });
-    if (!client) return NextResponse.json({ error: "Choose a client from your account." }, { status: 400 });
-    const [paymentSummary] = await Payment.aggregate([
-      { $match: { projectId: project._id, userId: user._id } },
-      { $group: { _id: null, received: { $sum: "$amount" } } },
-    ]);
-    const actualReceived = paymentSummary?.received ?? 0;
-    if (input.agreedAmount < actualReceived) {
-      return NextResponse.json(
-        { error: "Agreed amount cannot be lower than payments already recorded." },
-        { status: 409 },
-      );
-    }
+    const result = await withOptionalTransaction(async (session) => {
+      const project = await findOwnedProject(id, user._id, session);
+      if (!project) return { error: "Project not found.", status: 404 as const };
+      const client = await Client.findOne({ _id: input.clientId, userId: user._id }).session(session ?? null);
+      if (!client) return { error: "Choose a client from your account.", status: 400 as const };
+      const [paymentSummary] = await Payment.aggregate([
+        { $match: { projectId: project._id, userId: user._id } },
+        { $group: { _id: null, received: { $sum: "$amount" } } },
+      ]).session(session ?? null);
+      const actualReceived = paymentSummary?.received ?? 0;
+      if (input.agreedAmount < actualReceived) {
+        return { error: "Agreed amount cannot be lower than payments already recorded.", status: 409 as const };
+      }
 
-    Object.assign(project, { ...input, clientId: client._id, receivedAmount: actualReceived });
-    await project.save();
-    await Activity.create({
-      userId: user._id,
-      projectId: project._id,
-      clientId: client._id,
-      action: "Project updated",
-      description: `Updated the project ${project.title}.`,
+      Object.assign(project, { ...input, clientId: client._id, receivedAmount: actualReceived });
+      await project.save({ session });
+      await Activity.create(
+        [{
+          userId: user._id,
+          projectId: project._id,
+          clientId: client._id,
+          action: "Project updated",
+          description: `Updated the project ${project.title}.`,
+        }],
+        { session },
+      );
+      return { project };
     });
-    return NextResponse.json({ project });
+    if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+
+    return NextResponse.json({ project: result.project });
   } catch (error) {
     return errorResponse(error);
   }
@@ -112,10 +118,10 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       );
     }
 
-    await Promise.all([
-      Activity.deleteMany({ projectId: project._id, userId: user._id }),
-      project.deleteOne(),
-    ]);
+    await withOptionalTransaction(async (session) => {
+      await Activity.deleteMany({ projectId: project._id, userId: user._id }).session(session ?? null);
+      await project.deleteOne({ session });
+    });
     return NextResponse.json({ message: "Project deleted." });
   } catch (error) {
     return errorResponse(error);

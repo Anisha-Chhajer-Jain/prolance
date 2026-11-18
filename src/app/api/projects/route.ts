@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 import { calculateProgress } from "@/lib/calculations";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { projectSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -67,17 +68,26 @@ export async function POST(request: Request) {
     if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     const input = projectSchema.parse(await request.json());
 
-    const client = await Client.findOne({ _id: input.clientId, userId: user._id });
-    if (!client) return NextResponse.json({ error: "Choose a client from your account." }, { status: 400 });
-
-    const project = await Project.create({ ...input, clientId: client._id, userId: user._id });
-    await Activity.create({
-      userId: user._id,
-      projectId: project._id,
-      clientId: client._id,
-      action: "Project created",
-      description: `Created the project ${project.title}.`,
+    const project = await withOptionalTransaction(async (session) => {
+      const client = await Client.findOne({ _id: input.clientId, userId: user._id }).session(session ?? null);
+      if (!client) return null;
+      const [createdProject] = await Project.create(
+        [{ ...input, clientId: client._id, userId: user._id }],
+        { session },
+      );
+      await Activity.create(
+        [{
+          userId: user._id,
+          projectId: createdProject._id,
+          clientId: client._id,
+          action: "Project created",
+          description: `Created the project ${createdProject.title}.`,
+        }],
+        { session },
+      );
+      return createdProject;
     });
+    if (!project) return NextResponse.json({ error: "Choose a client from your account." }, { status: 400 });
     return NextResponse.json({ project }, { status: 201 });
   } catch (error) {
     return errorResponse(error);

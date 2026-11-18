@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { clientSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -57,19 +58,25 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const { id } = await params;
     const input = clientSchema.parse(await request.json());
-    const client = await findOwnedClient(id, user._id);
-    if (!client) return NextResponse.json({ error: "Client not found." }, { status: 404 });
-
-    Object.assign(client, { ...input, email: input.email.toLowerCase() });
-    await client.save();
-    await Activity.create({
-      userId: user._id,
-      clientId: client._id,
-      action: "Client updated",
-      description: `Updated ${client.name}'s client details.`,
+    const updatedClient = await withOptionalTransaction(async (session) => {
+      const client = await findOwnedClient(id, user._id);
+      if (!client) return null;
+      client.set({ ...input, email: input.email.toLowerCase() });
+      await client.save({ session });
+      await Activity.create(
+        [{
+          userId: user._id,
+          clientId: client._id,
+          action: "Client updated",
+          description: `Updated ${client.name}'s client details.`,
+        }],
+        { session },
+      );
+      return client;
     });
+    if (!updatedClient) return NextResponse.json({ error: "Client not found." }, { status: 404 });
 
-    return NextResponse.json({ client });
+    return NextResponse.json({ client: updatedClient });
   } catch (error) {
     return errorResponse(error);
   }
@@ -98,11 +105,11 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       );
     }
 
-    await Promise.all([
-      Payment.deleteMany({ clientId: client._id, userId: user._id }),
-      Activity.deleteMany({ clientId: client._id, userId: user._id }),
-      client.deleteOne(),
-    ]);
+    await withOptionalTransaction(async (session) => {
+      await Payment.deleteMany({ clientId: client._id, userId: user._id }).session(session ?? null);
+      await Activity.deleteMany({ clientId: client._id, userId: user._id }).session(session ?? null);
+      await client.deleteOne({ session });
+    });
 
     return NextResponse.json({ message: "Client deleted." });
   } catch (error) {

@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 import { projectStatusSchema } from "@/lib/schemas";
+import { withOptionalTransaction } from "@/lib/transactions";
 import Activity from "@/models/Activity";
 import Project from "@/models/Project";
 
@@ -15,20 +16,26 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const { id } = await params;
     if (!Types.ObjectId.isValid(id)) return NextResponse.json({ error: "Project not found." }, { status: 404 });
     const input = projectStatusSchema.parse(await request.json());
-    const project = await Project.findOneAndUpdate(
-      { _id: id, userId: user._id },
-      { status: input.status },
-      { new: true, runValidators: true },
-    );
-    if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-
-    await Activity.create({
-      userId: user._id,
-      projectId: project._id,
-      clientId: project.clientId,
-      action: "Project status changed",
-      description: `${project.title} is now ${project.status}.`,
+    const project = await withOptionalTransaction(async (session) => {
+      const updatedProject = await Project.findOneAndUpdate(
+        { _id: id, userId: user._id },
+        { status: input.status },
+        { new: true, runValidators: true, session },
+      );
+      if (!updatedProject) return null;
+      await Activity.create(
+        [{
+          userId: user._id,
+          projectId: updatedProject._id,
+          clientId: updatedProject.clientId,
+          action: "Project status changed",
+          description: `${updatedProject.title} is now ${updatedProject.status}.`,
+        }],
+        { session },
+      );
+      return updatedProject;
     });
+    if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
     return NextResponse.json({ project });
   } catch (error) {
     return errorResponse(error);

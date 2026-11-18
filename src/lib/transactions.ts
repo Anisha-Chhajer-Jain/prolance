@@ -15,11 +15,11 @@ export async function withOptionalTransaction<T>(
 ) {
   const session = await mongoose.startSession();
   try {
-    let result: T;
-    await session.withTransaction(async () => {
-      result = await work(session);
-    });
-    return result!;
+    const result = await session.withTransaction(() => work(session));
+    if (result === undefined) {
+      throw new Error("Database transaction completed without returning a result.");
+    }
+    return result;
   } catch (error) {
     if (!isTransactionUnavailable(error)) throw error;
     return work();

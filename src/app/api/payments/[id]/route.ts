@@ -35,7 +35,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     if (!Types.ObjectId.isValid(id)) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
 
     await withOptionalTransaction(async (session) => {
-      const payment = await Payment.findOne({ _id: id, userId: user._id }).session(session ?? null);
+      const payment = await Payment.findOneAndDelete({ _id: id, userId: user._id }).session(session ?? null);
       if (!payment) return false;
 
       const project = await Project.findOneAndUpdate(
@@ -43,9 +43,10 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
         { $inc: { receivedAmount: -payment.amount } },
         { new: true, session },
       );
-      if (!project) throw new Error("Could not update the project balance. The payment was not deleted.");
-
-      await Payment.deleteOne({ _id: payment._id, userId: user._id }, { session });
+      if (!project) {
+        if (!session) await Payment.create(payment.toObject());
+        throw new Error("Could not update the project balance. The payment was not deleted.");
+      }
       await Activity.create(
         [{
           userId: user._id,

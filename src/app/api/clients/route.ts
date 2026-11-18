@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { withOptionalTransaction } from "@/lib/transactions";
 import { clientSchema } from "@/lib/schemas";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -64,12 +65,21 @@ export async function POST(request: Request) {
     if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
     const input = clientSchema.parse(await request.json());
-    const client = await Client.create({ ...input, email: input.email.toLowerCase(), userId: user._id });
-    await Activity.create({
-      userId: user._id,
-      clientId: client._id,
-      action: "Client created",
-      description: `Added ${client.name} as a client.`,
+    const client = await withOptionalTransaction(async (session) => {
+      const [createdClient] = await Client.create(
+        [{ ...input, email: input.email.toLowerCase(), userId: user._id }],
+        { session },
+      );
+      await Activity.create(
+        [{
+          userId: user._id,
+          clientId: createdClient._id,
+          action: "Client created",
+          description: `Added ${createdClient.name} as a client.`,
+        }],
+        { session },
+      );
+      return createdClient;
     });
 
     return NextResponse.json({ client }, { status: 201 });
