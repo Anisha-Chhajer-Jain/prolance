@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BriefcaseBusiness, CalendarDays, LayoutGrid, List, Plus, Search, Trash2 } from "lucide-react";
 import { formatDateOnly, getLocalDateInputValue } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import FormDialog from "@/components/ui/FormDialog";
 
 type ClientOption = { _id: string; name: string };
@@ -138,8 +139,6 @@ export default function ProjectManager() {
     }
   }
 
-  const formatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -200,7 +199,7 @@ export default function ProjectManager() {
               </div>
               <div className={`flex flex-wrap items-center gap-3 ${view === "cards" ? "mt-4 border-t border-slate-100 pt-4" : ""}`}>
                 <select value={project.status} onChange={(event) => updateStatus(project._id, event.target.value)} aria-label={`Status for ${project.title}`} className="h-9 max-w-36 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700">{statuses.map((status) => <option key={status}>{status}</option>)}</select>
-                <span className="text-sm font-semibold text-slate-800">{formatter.format(project.agreedAmount)}</span>
+                <span className="text-sm font-semibold text-slate-800">{formatCurrency(project.agreedAmount)}</span>
                 <span className="flex items-center gap-1 text-xs text-slate-500"><CalendarDays size={14} />{formatDateOnly(project.deadline)}</span>
                 <Link href={`/dashboard/projects/${project._id}`} className="text-sm font-semibold text-violet-700 hover:text-violet-900">Details</Link>
                 <button onClick={() => openForm(project)} className="text-sm text-slate-500 hover:text-violet-700">Edit</button>

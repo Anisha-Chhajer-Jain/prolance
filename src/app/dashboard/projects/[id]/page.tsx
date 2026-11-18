@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays, CheckSquare, CreditCard, Files } from "lucide-
 import { getSessionUser } from "@/lib/auth";
 import { calculateOutstanding, calculateProgress } from "@/lib/calculations";
 import { formatDateOnly } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import { connectToDatabase } from "@/lib/mongodb";
 import Activity from "@/models/Activity";
 import Client from "@/models/Client";
@@ -36,7 +37,6 @@ export default async function ProjectWorkspacePage({
   const completedTasks = tasks.filter((task) => task.status === "Completed").length;
   const progress = calculateProgress(tasks.length, completedTasks);
   const received = payments.reduce((sum, payment) => sum + payment.amount, 0);
-  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
   return (
     <div className="space-y-6">
@@ -47,7 +47,7 @@ export default async function ProjectWorkspacePage({
           <span className="rounded-full bg-violet-50 px-3 py-1.5 text-sm font-semibold text-violet-700">{project.status}</span>
         </div>
         <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric label="Agreed amount" value={currency.format(project.agreedAmount)} />
+          <Metric label="Agreed amount" value={formatCurrency(project.agreedAmount)} />
           <Metric label="Deadline" value={formatDateOnly(project.deadline)} />
           <Metric label="Priority" value={project.priority} />
           <Metric label="Task progress" value={`${progress}% (${completedTasks}/${tasks.length})`} />
@@ -62,7 +62,7 @@ export default async function ProjectWorkspacePage({
       <section id="overview" className="grid scroll-mt-24 gap-4 sm:grid-cols-3">
         <MetricCard icon={<CheckSquare size={18} />} label="Tasks complete" value={`${completedTasks} / ${tasks.length}`} />
         <MetricCard icon={<Files size={18} />} label="Deliverables" value={String(deliverables.length)} />
-        <MetricCard icon={<CreditCard size={18} />} label="Payments received" value={currency.format(received)} />
+        <MetricCard icon={<CreditCard size={18} />} label="Payments received" value={formatCurrency(received)} />
       </section>
 
       <section id="tasks" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">
@@ -77,8 +77,8 @@ export default async function ProjectWorkspacePage({
 
       <section id="payments" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center justify-between"><h2 className="font-semibold text-slate-900">Payments</h2><Link href="/dashboard/payments" className="text-sm font-semibold text-violet-700">Manage payments</Link></div>
-        <p className="mt-3 text-sm text-slate-600">Received: {currency.format(received)} · Outstanding: {currency.format(calculateOutstanding(project.agreedAmount, received))}</p>
-        {payments.map((payment) => <div key={String(payment._id)} className="flex justify-between gap-2 border-t border-slate-100 py-3 text-sm"><span>{payment.paymentType} · {payment.paymentMethod}</span><span>{currency.format(payment.amount)}</span></div>)}
+        <p className="mt-3 text-sm text-slate-600">Received: {formatCurrency(received)} · Outstanding: {formatCurrency(calculateOutstanding(project.agreedAmount, received))}</p>
+        {payments.map((payment) => <div key={String(payment._id)} className="flex justify-between gap-2 border-t border-slate-100 py-3 text-sm"><span>{payment.paymentType} · {payment.paymentMethod}</span><span>{formatCurrency(payment.amount)}</span></div>)}
       </section>
 
       <section id="activity" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5">

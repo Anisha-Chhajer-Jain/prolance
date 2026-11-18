@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, FileBarChart2 } from "lucide-react";
 import { buildCsv } from "@/lib/csv";
 import { formatDateOnly } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 
 type ClientOption = { _id: string; name: string };
 type ProjectOption = { _id: string; title: string; clientId: string; status: string };
@@ -104,7 +105,6 @@ export default function ReportView() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
   const filteredProjects = data.projectOptions.filter((project) => !clientId || project.clientId === clientId);
 
   return (
@@ -125,8 +125,8 @@ export default function ReportView() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Summary title="Projects in report" value={String(data.totals.projectCount)} />
-        <Summary title="Recorded earnings" value={currency.format(data.totals.received)} />
-        <Summary title="Outstanding balances" value={currency.format(data.totals.outstanding)} />
+        <Summary title="Recorded earnings" value={formatCurrency(data.totals.received)} />
+        <Summary title="Outstanding balances" value={formatCurrency(data.totals.outstanding)} />
         <Summary title="Completed tasks" value={String(data.totals.tasksCompleted)} />
       </section>
 
@@ -135,7 +135,7 @@ export default function ReportView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[750px] text-left text-sm">
             <thead className="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th className="p-3">Project</th><th className="p-3">Client</th><th className="p-3">Status</th><th className="p-3">Deadline</th><th className="p-3 text-right">Agreed</th><th className="p-3 text-right">Received</th><th className="p-3 text-right">Due</th></tr></thead>
-            <tbody>{data.projects.map((project) => <tr key={project._id} className="border-b border-slate-100 last:border-0"><td className="p-3 font-medium text-slate-800">{project.title}</td><td className="p-3 text-slate-500">{project.clientId?.name ?? "Client"}</td><td className="p-3 text-slate-600">{project.status}</td><td className="p-3 text-slate-500">{formatDateOnly(project.deadline)}</td><td className="p-3 text-right">{currency.format(project.agreedAmount)}</td><td className="p-3 text-right">{currency.format(project.received)}</td><td className="p-3 text-right">{currency.format(project.outstanding)}</td></tr>)}</tbody>
+            <tbody>{data.projects.map((project) => <tr key={project._id} className="border-b border-slate-100 last:border-0"><td className="p-3 font-medium text-slate-800">{project.title}</td><td className="p-3 text-slate-500">{project.clientId?.name ?? "Client"}</td><td className="p-3 text-slate-600">{project.status}</td><td className="p-3 text-slate-500">{formatDateOnly(project.deadline)}</td><td className="p-3 text-right">{formatCurrency(project.agreedAmount)}</td><td className="p-3 text-right">{formatCurrency(project.received)}</td><td className="p-3 text-right">{formatCurrency(project.outstanding)}</td></tr>)}</tbody>
           </table>
           {data.projects.length === 0 && <Empty text="No projects match your filters." />}
         </div>
@@ -146,7 +146,7 @@ export default function ReportView() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[650px] text-left text-sm">
             <thead className="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th className="p-3">Date</th><th className="p-3">Client</th><th className="p-3">Project</th><th className="p-3">Type</th><th className="p-3 text-right">Amount</th></tr></thead>
-            <tbody>{data.payments.map((payment) => <tr key={payment._id} className="border-b border-slate-100 last:border-0"><td className="p-3 text-slate-500">{formatDateOnly(payment.paymentDate)}</td><td className="p-3">{payment.clientId?.name ?? "Client"}</td><td className="p-3">{payment.projectId?.title ?? "Project"}</td><td className="p-3 text-slate-500">{payment.paymentType}</td><td className="p-3 text-right font-semibold">{currency.format(payment.amount)}</td></tr>)}</tbody>
+            <tbody>{data.payments.map((payment) => <tr key={payment._id} className="border-b border-slate-100 last:border-0"><td className="p-3 text-slate-500">{formatDateOnly(payment.paymentDate)}</td><td className="p-3">{payment.clientId?.name ?? "Client"}</td><td className="p-3">{payment.projectId?.title ?? "Project"}</td><td className="p-3 text-slate-500">{payment.paymentType}</td><td className="p-3 text-right font-semibold">{formatCurrency(payment.amount)}</td></tr>)}</tbody>
           </table>
           {data.payments.length === 0 && <Empty text="No payments match your filters." />}
         </div>

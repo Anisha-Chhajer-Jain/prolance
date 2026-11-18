@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateOutstanding, calculateProgress } from "../src/lib/calculations";
 import { formatDateOnly, getLocalDateInputValue } from "../src/lib/dates";
+import { formatCurrency } from "../src/lib/formatters";
 import { deliverableSchema, paymentSchema, profileSchema, projectSchema, registerSchema } from "../src/lib/schemas";
 
 test("task progress is calculated from completed tasks", () => {
@@ -13,6 +14,10 @@ test("task progress is calculated from completed tasks", () => {
 test("outstanding balance never becomes negative", () => {
   assert.equal(calculateOutstanding(1000, 250), 750);
   assert.equal(calculateOutstanding(1000, 1200), 0);
+});
+
+test("currency formatting preserves paise in financial summaries", () => {
+  assert.match(formatCurrency(1250.5), /1,250\.50/);
 });
 
 test("date inputs use the user's local calendar date", () => {

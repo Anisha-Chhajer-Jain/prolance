@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Building2, Mail, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import FormDialog from "@/components/ui/FormDialog";
+import { formatCurrency } from "@/lib/formatters";
 
 type Client = {
   _id: string;
@@ -137,7 +138,7 @@ export default function ClientManager() {
               <a href={`mailto:${client.email}`} className="mt-4 flex items-center gap-2 text-sm text-slate-600 hover:text-violet-700"><Mail size={15} />{client.email}</a>
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
                 <span>{client.projectCount} projects · {client.completedProjects} completed</span>
-                <span>{new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(client.totalPaid)}</span>
+                <span>{formatCurrency(client.totalPaid)}</span>
               </div>
             </article>
           ))}

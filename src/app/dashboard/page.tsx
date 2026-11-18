@@ -4,10 +4,9 @@ import { Activity, AlertTriangle, ArrowRight, BriefcaseBusiness, CheckSquare, Cl
 import DashboardCharts from "@/components/dashboard/DashboardCharts";
 import { getSessionUser } from "@/lib/auth";
 import { formatDateOnly } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getDashboardData } from "@/lib/services/dashboard";
-
-const formatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
@@ -20,8 +19,8 @@ export default async function DashboardPage() {
     { title: "Total projects", value: data.totals.projects, href: "/dashboard/projects", icon: BriefcaseBusiness, tone: "bg-violet-50 text-violet-700" },
     { title: "Active projects", value: data.totals.activeProjects, href: "/dashboard/projects", icon: Clock3, tone: "bg-amber-50 text-amber-700" },
     { title: "Completed projects", value: data.totals.completedProjects, href: "/dashboard/projects", icon: CheckSquare, tone: "bg-emerald-50 text-emerald-700" },
-    { title: "Total earnings", value: formatter.format(data.totals.earnings), href: "/dashboard/payments", icon: CreditCard, tone: "bg-emerald-50 text-emerald-700" },
-    { title: "Outstanding", value: formatter.format(data.totals.outstanding), href: "/dashboard/payments", icon: CreditCard, tone: "bg-rose-50 text-rose-700" },
+    { title: "Total earnings", value: formatCurrency(data.totals.earnings), href: "/dashboard/payments", icon: CreditCard, tone: "bg-emerald-50 text-emerald-700" },
+    { title: "Outstanding", value: formatCurrency(data.totals.outstanding), href: "/dashboard/payments", icon: CreditCard, tone: "bg-rose-50 text-rose-700" },
   ];
 
   return (

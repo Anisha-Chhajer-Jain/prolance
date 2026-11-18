@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSessionUser } from "@/lib/auth";
 import { formatDateOnly } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
@@ -27,7 +28,6 @@ export default async function ClientProfilePage({
     Payment.find({ clientId: client._id, userId: user._id }).populate("projectId", "title").sort({ paymentDate: -1 }).lean(),
   ]);
   const paidTotal = payments.reduce((sum, payment) => sum + payment.amount, 0);
-  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
   return (
     <div className="space-y-6">
@@ -44,7 +44,7 @@ export default async function ClientProfilePage({
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Total projects" value={String(projects.length)} icon={<BriefcaseBusiness size={18} />} />
         <Stat label="Completed projects" value={String(projects.filter((project) => project.status === "Completed").length)} icon={<BriefcaseBusiness size={18} />} />
-        <Stat label="Total payments" value={currency.format(paidTotal)} icon={<CreditCard size={18} />} />
+        <Stat label="Total payments" value={formatCurrency(paidTotal)} icon={<CreditCard size={18} />} />
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -63,7 +63,7 @@ export default async function ClientProfilePage({
             {payments.map((payment) => (
               <div key={String(payment._id)} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <span>{(payment.projectId as { title?: string } | null)?.title ?? "Project"}</span>
-                <span className="text-slate-500">{formatDateOnly(payment.paymentDate)} · {currency.format(payment.amount)}</span>
+                <span className="text-slate-500">{formatDateOnly(payment.paymentDate)} · {formatCurrency(payment.amount)}</span>
               </div>
             ))}
           </div>

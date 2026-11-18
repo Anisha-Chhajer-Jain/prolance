@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CreditCard, IndianRupee, Plus, Trash2 } from "lucide-react";
 import { formatDateOnly, getLocalDateInputValue } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string; clientId: { _id: string; name: string }; agreedAmount: number; received: number };
@@ -73,7 +74,6 @@ export default function PaymentManager() {
 
   const selectedProject = projects.find((project) => project._id === form?.projectId);
   const balance = selectedProject ? Math.max(0, selectedProject.agreedAmount - selectedProject.received) : 0;
-  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
   const clients = Array.from(
     new Map(projects.map((project) => [project.clientId?._id, project.clientId?.name])).entries(),
   ).filter(([id, name]) => id && name);
@@ -106,7 +106,7 @@ export default function PaymentManager() {
   }
 
   async function deletePayment(payment: PaymentRecord) {
-    if (!window.confirm(`Remove this ${currency.format(payment.amount)} payment record?`)) return;
+    if (!window.confirm(`Remove this ${formatCurrency(payment.amount)} payment record?`)) return;
     setError("");
     try {
       const response = await fetch(`/api/payments/${payment._id}`, { method: "DELETE" });
@@ -126,8 +126,8 @@ export default function PaymentManager() {
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-emerald-700"><IndianRupee size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Payments in this view</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{currency.format(total)}</p></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-violet-700"><CreditCard size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding across projects</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{currency.format(projects.reduce((sum, project) => sum + Math.max(0, project.agreedAmount - project.received), 0))}</p></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-emerald-700"><IndianRupee size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Payments in this view</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{formatCurrency(total)}</p></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2 text-violet-700"><CreditCard size={18} /><span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding across projects</span></div><p className="mt-3 text-2xl font-bold text-slate-900">{formatCurrency(projects.reduce((sum, project) => sum + Math.max(0, project.agreedAmount - project.received), 0))}</p></div>
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -148,7 +148,7 @@ export default function PaymentManager() {
               <td className="p-4 text-slate-600">{payment.projectId?.title ?? "Project"}</td>
               <td className="p-4"><span className="block text-slate-700">{payment.paymentType}</span><span className="text-xs text-slate-400">{payment.paymentMethod}</span></td>
               <td className="p-4 text-slate-500">{payment.transactionReference || "—"}</td>
-              <td className="p-4 text-right font-semibold text-slate-800">{currency.format(payment.amount)}</td>
+              <td className="p-4 text-right font-semibold text-slate-800">{formatCurrency(payment.amount)}</td>
               <td className="p-4"><button onClick={() => deletePayment(payment)} aria-label="Remove payment record" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button></td>
             </tr>
           ))}</tbody>
@@ -158,15 +158,15 @@ export default function PaymentManager() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">Project balances</h2>
-        <div className="mt-3 divide-y divide-slate-100">{projects.map((project) => <div key={project._id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{project.title} <span className="text-slate-400">· {project.clientId?.name}</span></span><span className="text-slate-600">{currency.format(project.received)} received / {currency.format(project.agreedAmount)} agreed · {currency.format(Math.max(0, project.agreedAmount - project.received))} due</span></div>)}</div>
+        <div className="mt-3 divide-y divide-slate-100">{projects.map((project) => <div key={project._id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{project.title} <span className="text-slate-400">· {project.clientId?.name}</span></span><span className="text-slate-600">{formatCurrency(project.received)} received / {formatCurrency(project.agreedAmount)} agreed · {formatCurrency(Math.max(0, project.agreedAmount - project.received))} due</span></div>)}</div>
       </section>
 
       {form && (
         <FormDialog labelledBy="payment-form-title" onClose={() => setForm(null)}>
           <form onSubmit={savePayment} className="my-auto w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
             <div><h2 id="payment-form-title" className="text-xl font-bold text-slate-900">Record a payment</h2><p className="mt-1 text-sm text-slate-500">This records a payment already received; it does not charge the client.</p></div>
-            <label className="block text-sm font-medium text-slate-700">Project<select required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="">Choose project</option>{projects.map((project) => <option key={project._id} value={project._id} disabled={project.agreedAmount <= project.received}>{project.title} · due {currency.format(Math.max(0, project.agreedAmount - project.received))}</option>)}</select></label>
-            {selectedProject && <p className="rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-800">Outstanding balance: {currency.format(balance)}</p>}
+            <label className="block text-sm font-medium text-slate-700">Project<select required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="">Choose project</option>{projects.map((project) => <option key={project._id} value={project._id} disabled={project.agreedAmount <= project.received}>{project.title} · due {formatCurrency(Math.max(0, project.agreedAmount - project.received))}</option>)}</select></label>
+            {selectedProject && <p className="rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-800">Outstanding balance: {formatCurrency(balance)}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium text-slate-700">Amount (₹)<input required type="number" min="0.01" max={balance} step="0.01" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3" /></label>
               <label className="block text-sm font-medium text-slate-700">Date<input required type="date" value={form.paymentDate} onChange={(event) => setForm({ ...form, paymentDate: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3" /></label>
