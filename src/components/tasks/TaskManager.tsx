@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CalendarClock, CheckCircle2, CircleAlert, LayoutList, Plus, Trash2 } from "lucide-react";
+import { getLocalDateInputValue } from "@/lib/dates";
 
 type ProjectOption = { _id: string; title: string };
 type TaskItem = {
@@ -27,7 +28,7 @@ type TaskForm = {
 const taskStatuses = ["To Do", "In Progress", "Completed"];
 const priorities = ["Low", "Medium", "High"];
 const emptyForm: TaskForm = {
-  title: "", description: "", projectId: "", deadline: new Date().toISOString().slice(0, 10),
+  title: "", description: "", projectId: "", deadline: getLocalDateInputValue(),
   priority: "Medium", status: "To Do", isMilestone: false,
 };
 

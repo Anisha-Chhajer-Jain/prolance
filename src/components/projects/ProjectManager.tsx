@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BriefcaseBusiness, CalendarDays, LayoutGrid, List, Plus, Search, Trash2 } from "lucide-react";
+import { getLocalDateInputValue } from "@/lib/dates";
 
 type ClientOption = { _id: string; name: string };
 type Project = {
@@ -25,7 +26,7 @@ const statuses = ["Planning", "In Progress", "On Hold", "Completed", "Cancelled"
 const priorities = ["Low", "Medium", "High"];
 const blankProject = {
   title: "", description: "", clientId: "", budget: "0", agreedAmount: "0",
-  startDate: new Date().toISOString().slice(0, 10), deadline: "", priority: "Medium", status: "Planning",
+  startDate: getLocalDateInputValue(), deadline: "", priority: "Medium", status: "Planning",
 };
 
 export default function ProjectManager() {
@@ -78,7 +79,7 @@ export default function ProjectManager() {
       deadline: new Date(project.deadline).toISOString().slice(0, 10),
       priority: project.priority,
       status: project.status,
-    } : { ...blankProject, deadline: new Date().toISOString().slice(0, 10), clientId: clients[0]?._id ?? "" });
+    } : { ...blankProject, deadline: getLocalDateInputValue(), clientId: clients[0]?._id ?? "" });
   }
 
   async function saveProject(event: FormEvent<HTMLFormElement>) {

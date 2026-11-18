@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateOutstanding, calculateProgress } from "../src/lib/calculations";
+import { getLocalDateInputValue } from "../src/lib/dates";
 import { deliverableSchema, paymentSchema, profileSchema, projectSchema, registerSchema } from "../src/lib/schemas";
 
 test("task progress is calculated from completed tasks", () => {
@@ -12,6 +13,10 @@ test("task progress is calculated from completed tasks", () => {
 test("outstanding balance never becomes negative", () => {
   assert.equal(calculateOutstanding(1000, 250), 750);
   assert.equal(calculateOutstanding(1000, 1200), 0);
+});
+
+test("date inputs use the user's local calendar date", () => {
+  assert.equal(getLocalDateInputValue(new Date(2026, 2, 10, 23, 59)), "2026-03-10");
 });
 
 test("registration requires a valid email and strong-enough password", () => {

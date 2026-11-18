@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CreditCard, IndianRupee, Plus, Trash2 } from "lucide-react";
+import { getLocalDateInputValue } from "@/lib/dates";
 
 type ProjectOption = { _id: string; title: string; clientId: { _id: string; name: string }; agreedAmount: number; received: number };
 type PaymentRecord = {
@@ -28,7 +29,7 @@ type PaymentForm = {
 const methods = ["Bank Transfer", "UPI", "Cash", "Other"];
 const types = ["Advance", "Milestone Payment", "Final Payment", "Other"];
 const emptyForm = {
-  projectId: "", amount: "", paymentDate: new Date().toISOString().slice(0, 10),
+  projectId: "", amount: "", paymentDate: getLocalDateInputValue(),
   paymentMethod: "Bank Transfer", paymentType: "Advance", transactionReference: "", notes: "",
 };
 
