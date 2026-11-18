@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CreditCard, IndianRupee, Plus, Trash2 } from "lucide-react";
 import { getLocalDateInputValue } from "@/lib/dates";
+import FormDialog from "@/components/ui/FormDialog";
 
 type ProjectOption = { _id: string; title: string; clientId: { _id: string; name: string }; agreedAmount: number; received: number };
 type PaymentRecord = {
@@ -161,9 +162,9 @@ export default function PaymentManager() {
       </section>
 
       {form && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
+        <FormDialog labelledBy="payment-form-title" onClose={() => setForm(null)}>
           <form onSubmit={savePayment} className="my-auto w-full max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-            <div><h2 className="text-xl font-bold text-slate-900">Record a payment</h2><p className="mt-1 text-sm text-slate-500">This records a payment already received; it does not charge the client.</p></div>
+            <div><h2 id="payment-form-title" className="text-xl font-bold text-slate-900">Record a payment</h2><p className="mt-1 text-sm text-slate-500">This records a payment already received; it does not charge the client.</p></div>
             <label className="block text-sm font-medium text-slate-700">Project<select required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value })} className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="">Choose project</option>{projects.map((project) => <option key={project._id} value={project._id} disabled={project.agreedAmount <= project.received}>{project.title} · due {currency.format(Math.max(0, project.agreedAmount - project.received))}</option>)}</select></label>
             {selectedProject && <p className="rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-800">Outstanding balance: {currency.format(balance)}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
@@ -177,7 +178,7 @@ export default function PaymentManager() {
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             <div className="flex justify-end gap-2"><button type="button" onClick={() => setForm(null)} className="rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" disabled={busy || !selectedProject || Number(form.amount) > balance} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60">{busy ? "Recording..." : "Record payment"}</button></div>
           </form>
-        </div>
+        </FormDialog>
       )}
     </div>
   );
