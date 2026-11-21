@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "node:crypto";
 import mongoose, { Types } from "mongoose";
 import { connectToDatabase } from "../src/lib/mongodb";
 import Activity from "../src/models/Activity";
@@ -33,7 +34,7 @@ async function seed() {
   }
   await connectToDatabase();
 
-  const email = "demo@prolance.local";
+  const email = "workspace@prolance.local";
   const previousUser = await User.findOne({ email });
   if (previousUser) {
     await Promise.all([
@@ -48,9 +49,9 @@ async function seed() {
   }
 
   const user = await User.create({
-    name: "Demo Freelancer",
+    name: "Prolance Workspace",
     email,
-    password: await bcrypt.hash("ProlanceDemo123!", 12),
+    password: await bcrypt.hash(randomUUID(), 12),
   });
   const userId = user._id;
 

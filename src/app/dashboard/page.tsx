@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Activity, AlertTriangle, ArrowRight, BriefcaseBusiness, CheckSquare, Clock3, CreditCard, Users } from "lucide-react";
 import DashboardCharts from "@/components/dashboard/DashboardCharts";
 import { getSessionUser } from "@/lib/auth";
@@ -10,7 +9,6 @@ import { getDashboardData } from "@/lib/services/dashboard";
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
   await connectToDatabase();
   const data = await getDashboardData(user._id);
 

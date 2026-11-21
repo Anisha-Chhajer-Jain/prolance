@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import Sidebar from "@/components/dashboard/Sidebar";
 import CurrentDate from "@/components/dashboard/CurrentDate";
 import GlobalSearch from "@/components/dashboard/GlobalSearch";
@@ -7,13 +6,14 @@ import NotificationBell from "@/components/dashboard/NotificationBell";
 import ProfileMenu from "@/components/dashboard/ProfileMenu";
 import { getSessionUser } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
 
   return (
     <div className="min-h-screen bg-[#f7f7fb] lg:flex">

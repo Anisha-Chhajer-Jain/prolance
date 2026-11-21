@@ -8,7 +8,6 @@ import { sumMoney } from "@/lib/calculations";
 import Client from "@/models/Client";
 import Payment from "@/models/Payment";
 import Project from "@/models/Project";
-import { redirect } from "next/navigation";
 import { ArrowLeft, BriefcaseBusiness, CreditCard, Mail } from "lucide-react";
 
 export default async function ClientProfilePage({
@@ -17,7 +16,6 @@ export default async function ClientProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
   await connectToDatabase();
 
   const { id } = await params;

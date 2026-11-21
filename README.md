@@ -7,8 +7,8 @@ project review.
 
 ## What works
 
-- Register an account, sign in, sign out, and change account details.
-- View a private dashboard with live totals, tasks, deadlines, activity, and
+- Open the workspace directly without a login or registration screen.
+- View a normal dashboard with live totals, tasks, deadlines, activity, and
   charts calculated from MongoDB records.
 - Add, edit, search, sort, view, and safely delete clients.
 - Create projects for your own clients; filter, sort, switch card/list views,
@@ -30,8 +30,7 @@ project review.
 - Next.js App Router, React, TypeScript, and Tailwind CSS
 - Next.js Route Handlers for the backend
 - MongoDB with Mongoose
-- Zod request validation and React Hook Form account settings
-- bcryptjs password hashing, signed JWT sessions in HTTP-only cookies
+- Zod request validation and React Hook Form workspace settings
 - Recharts, Lucide React, and date-fns
 - Optional Cloudinary uploads
 
@@ -47,24 +46,16 @@ You need Node.js 20.9 or newer and a MongoDB Atlas database.
 
 2. Copy `.env.example` to `.env.local`.
 3. Set `MONGODB_URI` to your MongoDB Atlas connection string.
-4. Set `JWT_SECRET` to a private random value with at least 32 characters. For
-   example, generate one with:
-
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-
-5. Start the app:
+4. Start the app:
 
    ```bash
    npm run dev
    ```
 
-6. Open [http://localhost:3000](http://localhost:3000) and create an account.
+5. Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard).
 
-The app requires a working MongoDB connection to register and manage data.
-Dashboard routes are protected and redirect to the sign-in page when you are
-not authenticated.
+The app requires a working MongoDB connection to manage data. It opens directly
+without a login or registration step.
 
 ## Development demo data
 
@@ -74,15 +65,10 @@ To load repeatable development data, set `MONGODB_URI` in `.env.local` and run:
 npm run seed
 ```
 
-Demo sign-in:
-
-- Email: `demo@prolance.local`
-- Password: `ProlanceDemo123!`
-
 The seed creates 5 clients, 10 projects, 40 tasks and milestones, 6 deliverables,
-and 6 manual payment records. It recreates only the demo account and its data
-when run again. It refuses to run when `NODE_ENV=production`. Never use the
-demo password in a deployed environment.
+and 6 manual payment records. It recreates only the normal workspace account and
+its demo data when run again. It refuses to run when `NODE_ENV=production`.
+No sign-in credentials are needed.
 
 ## Optional file uploads
 
@@ -116,11 +102,10 @@ npm run seed      # Add development demo records
 src/
   app/
     api/                 Route Handlers (the backend endpoints)
-    dashboard/           Protected workspace pages
-    login/ register/     Authentication pages
+    dashboard/           Normal workspace pages
   components/            Reusable dashboard, form, and feature UI
   lib/
-    auth.ts              Password helpers and session cookie handling
+    auth.ts              Shared normal-workspace user lookup
     mongodb.ts           Reused database connection
     schemas.ts           Request validation rules
     services/            Shared dashboard calculations
@@ -129,30 +114,29 @@ scripts/seed.ts          Development-only demo data
 tests/                   Business-rule tests
 ```
 
-Each API route checks the signed-in user and includes their user ID in database
-queries. A client or project ID from the browser is never used as proof of
-ownership. Route Handlers validate input before creating or changing records.
+The app uses one normal workspace user and includes that user ID in database
+queries. Route Handlers validate input before creating or changing records.
 Reusable calculations live in `src/lib` so the dashboard, reports, and project
 pages show the same numbers.
 
 ## Main API routes
 
-- `/api/auth/*`: register, sign in/out, and current account
+- `/api/auth/me`: workspace profile lookup and update
 - `/api/clients/*`: client list and client CRUD
 - `/api/projects/*`: projects, status updates, and project details
 - `/api/tasks/*`: tasks, milestones, and status updates
 - `/api/deliverables/*`: deliverables and status history
 - `/api/payments/*`: manual payment records and balances
 - `/api/dashboard`, `/api/reports`, `/api/search`, `/api/activity`
-- `/api/uploads`: authenticated Cloudinary upload (only when configured)
+- `/api/uploads`: workspace Cloudinary upload (only when configured)
 
 ## Deploy
 
 1. Create a MongoDB Atlas database and allow the deployed app to connect to it.
 2. Import this repository into Vercel as a Next.js project.
-3. Add `MONGODB_URI` and a private `JWT_SECRET` in Vercel's environment settings.
+3. Add `MONGODB_URI` in Vercel's environment settings.
 4. Add the Cloudinary credentials only if file uploads are needed.
-5. Deploy and create a real account. Do not run `npm run seed` in production.
+5. Deploy and open `/dashboard` directly. Do not run `npm run seed` in production.
 
 `AI_API_KEY` is reserved for a future optional AI feature; AI features are not
 implemented in this version. No AI credentials are required to run Prolance.

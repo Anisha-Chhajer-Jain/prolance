@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Types } from "mongoose";
 import { ArrowLeft, CalendarDays, CheckSquare, CreditCard, Files } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
@@ -20,7 +20,6 @@ export default async function ProjectWorkspacePage({
   params: Promise<{ id: string }>;
 }) {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
   const { id } = await params;
   if (!Types.ObjectId.isValid(id)) notFound();
   await connectToDatabase();
