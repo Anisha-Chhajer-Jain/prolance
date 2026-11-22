@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import CurrentDate from "@/components/dashboard/CurrentDate";
@@ -14,6 +15,9 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }>) {
   const user = await getSessionUser();
+  if (!user) redirect("/login");
+  // TypeScript narrowing: user is guaranteed non-null past this point
+  const sessionUser = user!;
 
   return (
     <div className="min-h-screen bg-[#f7f7fb] lg:flex">
@@ -28,7 +32,7 @@ export default async function DashboardLayout({
           <div className="ml-auto flex items-center gap-4">
             <CurrentDate />
             <NotificationBell />
-            <ProfileMenu name={user.name} email={user.email} />
+            <ProfileMenu name={sessionUser.name} email={sessionUser.email} />
           </div>
         </header>
 

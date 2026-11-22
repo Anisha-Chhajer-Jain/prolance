@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Settings } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 
 export default function ProfileMenu({ name, email }: { name: string; email: string }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+  }
 
   return (
     <div className="relative">
@@ -19,6 +26,7 @@ export default function ProfileMenu({ name, email }: { name: string; email: stri
             <p className="truncate px-2 pt-1 text-sm font-semibold text-slate-900">{name}</p>
             <p className="truncate px-2 pb-3 pt-1 text-xs text-slate-500">{email}</p>
             <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-50"><Settings size={16} />Workspace settings</Link>
+            <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={16} />Sign out</button>
           </div>
         </>
       )}
